@@ -13,8 +13,30 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python scripts/update_prices.py
+      - run: python scripts/update_history.py   # v11 自製 K 線：約 2 年日 K（history/*.json）
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git add prices.json
+          git add prices.json history
           git diff --cached --quiet || (git commit -m "更新收盤價 $(date -u +%F)" && git push)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
