@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>我的看盤頁</title>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0f1115;color:#d6d9e0;font-family:system-ui,"Noto Sans TC",sans-serif}
 header{padding:10px 14px;font-size:17px;font-weight:600;border-bottom:1px solid #222}
@@ -37,6 +38,28 @@ a{color:#5b8cff}
 @media(min-width:960px){.wrap{display:grid;grid-template-columns:var(--lw,300px) 10px minmax(320px,1fr);grid-template-rows:auto 1fr;column-gap:0;row-gap:10px;align-items:start}.side{grid-column:1;grid-row:1;min-width:0}#hc{grid-column:1;grid-row:2;min-width:0}#cc{grid-column:3;grid-row:1/3;min-width:0}#chart{height:70vh}
 #sp{display:block;grid-column:2;grid-row:1/3;align-self:stretch;cursor:col-resize;touch-action:none;position:relative}#sp:after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:#2c3243;border-radius:2px}#sp:hover:after,#sp.drag:after{background:#2962ff}body.drag iframe{pointer-events:none}body.drag{user-select:none;cursor:col-resize}}
 .mqs{overflow-x:auto;-webkit-overflow-scrolling:touch}.mq td.nm{text-align:left!important;padding-left:10px;text-overflow:ellipsis;font-weight:400}.mq th:nth-child(5){text-align:left!important;padding-left:10px}
+
+.chdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chdr h3{margin:2px 0 8px}
+.cacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid #2c3243;border-radius:6px;overflow:hidden}
+.seg button,#mabtn{background:#1e2330;color:#d6d9e0;border:none;cursor:pointer;font-size:13px;min-height:34px;padding:4px 10px}
+.seg button+button{border-left:1px solid #2c3243}
+#mabtn{border:1px solid #2c3243;border-radius:6px}
+#mabtn .sw{display:inline-block;width:18px;height:3px;border-radius:2px;margin-left:3px;vertical-align:middle}
+#chart{position:relative}
+#lwbox,#tvbox{position:absolute;inset:0}
+#mapanel{margin:0 0 8px;padding:8px 10px;border:1px solid #232733;border-radius:6px;background:#11141c}
+.marow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #1c2130}
+.marow .man{width:4.5em;font-weight:600;font-size:14px}
+.marow label{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#c3c9d6}
+.marow input[type=color]{width:44px;height:32px;padding:2px;background:#0f1115;border:1px solid #2c3243;border-radius:6px;cursor:pointer}
+.marow select{min-height:32px;background:#0f1115;color:#d6d9e0;border:1px solid #2c3243;border-radius:6px;padding:2px 6px;font-size:13px}
+.marow input[type=checkbox]{width:18px;height:18px}
+#mapanel .f button{background:#1e2330;color:#d6d9e0;border:1px solid #2c3243;border-radius:6px;cursor:pointer;font-size:14px;min-height:36px;padding:6px 12px}
+#lwlegend{position:absolute;left:8px;top:6px;z-index:3;font-size:12px;line-height:1.5;pointer-events:none;color:#d6d9e0;text-shadow:0 0 3px #0f1115,0 0 3px #0f1115}
+#lwlegend b{font-weight:600}
+#cnote{margin-top:4px}
 </style></head><body>
 <header>📈 我的看盤頁</header>
 <div class="wrap">
@@ -57,7 +80,13 @@ a{color:#5b8cff}
   <div class="card"><details id="mh"><summary><span>🕒 美股交易時段 <span class="badge" id="mhb">…</span></span></summary><div id="mhc"></div></details></div>
  </div>
  <div id="sp" title="拖曳調整寬度"></div>
- <div class="card" id="cc"><h3>線圖 — 點代號切換</h3><div class="btns" id="btns"></div><div id="chart"></div></div>
+ <div class="card" id="cc"><div class="chdr"><h3>線圖 — 點代號切換</h3><div class="cacts"><div class="seg" id="cmode" role="group" aria-label="線圖來源"><button type="button" data-m="lw">自製 K 線</button><button type="button" data-m="tv">TradingView</button></div><button type="button" id="mabtn" aria-expanded="false" aria-controls="mapanel">均線樣式 <span class="sw" data-ma="30"></span><span class="sw" data-ma="90"></span><span class="sw" data-ma="200"></span></button></div></div>
+  <div id="mapanel" hidden>
+   <div id="marows"></div>
+   <div class="f"><button type="button" id="madefault">還原預設均線樣式</button></div>
+   <div class="note">MA30／90／200 各自的顏色、粗細與是否顯示，套用在「自製 K 線」。設定存在這台裝置，所有股票共用，重新整理後仍保留；「編輯」裡的匯出設定／匯入設定也會一起帶出。TradingView 嵌入圖的均線樣式無法從外部設定。</div>
+  </div>
+  <div class="btns" id="btns"></div><div id="chart"><div id="lwbox"><div id="lwlegend"></div></div><div id="tvbox" hidden></div></div><div class="note" id="cnote"></div></div>
 <div class="card" id="hc"><h3>持股（只存在這台裝置）</h3><div id="holdings"></div>
    <form class="f" id="hf"><input id="ht" placeholder="代號 如 NASDAQ:GOOGL" required><input id="hq" type="number" step="any" placeholder="股數" required><input id="ha" type="number" step="any" placeholder="均價(美元)" required><input id="hx" type="number" step="any" placeholder="買進匯率 31.55"><button>新增/更新</button></form>
       <div class="note" id="st">持股只存在這台裝置的 localStorage，不會上傳。即時報價讀不到時改用最近一個美股交易日正盤收盤價（prices.json，每天台北 06:30 自動更新）。</div></div>
@@ -78,7 +107,7 @@ function embed(el,name,cfg){
  s.textContent=JSON.stringify(cfg);el.firstChild.appendChild(s);}
 const MOB=matchMedia('(max-width:959.98px)');let CUR=0,QM=null,CHART_SYM=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let PX={},PXO={};const VERSION='v9';let LQ={},LQT=null,LQM='';
+let PX={},PXO={};const VERSION='v11';let LQ={},LQT=null,LQM='';
 const COLS=[['代號',52],['價格',68],['漲跌',62],['漲跌%',68],['名稱',150],['開盤',64],['最高',64],['最低',64],['昨收',64],['成交量',72]];
 let FX=null,FXT=null;
 const GS_KEY='watchlist.groups',EXS=['NASDAQ','NYSE','AMEX'];
@@ -157,7 +186,7 @@ async function live(){const t=[...new Set([...GROUPS.flatMap(g=>g.symbols),...lo
  try{const r=await fetch('https://scanner.tradingview.com/america/scan',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({symbols:{tickers:t},columns:['close','change_abs','change','description','open','high','low','volume','update_mode','update_time']})});
   const j=await r.json();LQ={};j.data.forEach(o=>{const[c,a,d,n,op,hi,lo,v,m,t]=o.d;LQ[o.s]={c,a,d,n,op,hi,lo,v,m,t}});LQT=new Date();LQM='';}
  catch(e){LQM='即時報價讀取失敗，改用收盤價';console.warn(e)}
- mtable(CUR);render();hours();}
+ mtable(CUR);render();hours();refreshLWLive();}
 const fp=v=>v==null?'—':v.toFixed(v<10?3:2),fv=v=>v==null?'—':v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':String(v);
 function mtable(i){const g=GROUPS[i];
  if(!g){$('quotes').innerHTML='<div class="note">尚無群組。</div>';return}
@@ -174,10 +203,140 @@ function mtable(i){const g=GROUPS[i];
  $('quotes').innerHTML=h;$('quotes').querySelectorAll('tr[data-s]').forEach(r=>r.onclick=()=>chart(r.dataset.s));}
 function quotes(i){CUR=i;[...$('tabs').children].forEach((b,j)=>b.classList.toggle('on',i===j));
  mtable(i);}
-function chart(sym,init){CHART_SYM=sym;document.querySelectorAll('#btns button').forEach(b=>b.classList.toggle('on',b.dataset.s===sym));
- embed($('chart'),'advanced-chart',{autosize:true,symbol:sym,interval:"D",timezone:"Asia/Taipei",theme:"dark",style:"1",locale:"zh_TW",allow_symbol_change:true,withdateranges:true,calendar:false,
-  studies:[{id:"MASimple@tv-basicstudies",inputs:{length:30}},{id:"MASimple@tv-basicstudies",inputs:{length:90}},{id:"MASimple@tv-basicstudies",inputs:{length:200}}]});
+// ===== v10：換股票時不重建 TradingView iframe =====
+// v9 每次呼叫 chart() 都重新 embed，iframe 重建後，使用者在圖表內（圖例 MA → 設定 → 樣式）改的均線顏色／粗細就消失。
+// TradingView 嵌入圖的 iframe 會接收 postMessage {name:'set-symbol',data:{symbol}} 來換股票（已從其程式碼與實測確認），
+// 所以第一次建立後，之後換股票只送這個訊息，圖表內的指標樣式會保留。
+let TV_READY=false,TV_PENDING=null,TV_FRAME=null,TV_BUILT=false;
+window.addEventListener('message',e=>{
+ let d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
+ if(!d||typeof d!=='object')return;
+ if((d.name==='tv-widget-load'||d.name==='tv-widget-ready')&&/(^|\.)tradingview(-widget)?\.com$/.test((()=>{try{return new URL(e.origin).hostname}catch(_){return ''}})())){
+  if(!TV_FRAME||!TV_FRAME.isConnected)TV_FRAME=$('tvbox').querySelector('iframe');
+  if(TV_FRAME&&e.source!==TV_FRAME.contentWindow)return;
+  TV_READY=true;if(TV_PENDING&&TV_FRAME){const s=TV_PENDING;TV_PENDING=null;tvSetSymbol(s)}}
+});
+function tvSetSymbol(sym){try{TV_FRAME.contentWindow.postMessage({name:'set-symbol',data:{symbol:sym}},'*')}catch(e){console.warn(e)}}
+function chartConfig(sym){return {autosize:true,symbol:sym,interval:"D",timezone:"Asia/Taipei",theme:"dark",style:"1",locale:"zh_TW",allow_symbol_change:true,withdateranges:true,calendar:false,studies:[{id:"MASimple@tv-basicstudies",inputs:{length:30}},{id:"MASimple@tv-basicstudies",inputs:{length:90}},{id:"MASimple@tv-basicstudies",inputs:{length:200}}]}}
+function buildChart(sym){
+ embed($('tvbox'),'advanced-chart',chartConfig(sym));
+ TV_FRAME=$('tvbox').querySelector('iframe');TV_READY=false;TV_PENDING=null;TV_BUILT=true;
+}
+// ===== v11 自製 K 線（TradingView Lightweight Charts 5.3.0）＋均線樣式 =====
+const MA_KEY='watchlist.maStyles',MODE_KEY='watchlist.chartMode',MA_IDS=[30,90,200];
+const MA_DEFAULT={30:{color:'#ffd54f',width:1,show:true},90:{color:'#ff7043',width:2,show:true},200:{color:'#ab47bc',width:2,show:true}};
+const HEX_RE=/^#[0-9a-fA-F]{6}$/;
+let MA=null,CMODE='lw',LW=null,CS=null,VS=null,MLS={},HIST={},LW_SYM=null,LW_BARS=null;
+function normMA(raw){
+ const out={};MA_IDS.forEach(n=>{const d=MA_DEFAULT[n],r=raw&&typeof raw==='object'?(raw[n]||raw['ma'+n]):null;
+  out[n]={color:r&&typeof r.color==='string'&&HEX_RE.test(r.color)?r.color.toLowerCase():d.color,
+   width:r&&[1,2,3,4].includes(+r.width)?+r.width:d.width,
+   show:r&&typeof r.show==='boolean'?r.show:d.show}});
+ return out}
+function loadMA(){let raw=null;try{raw=JSON.parse(localStorage.getItem(MA_KEY)||'null')}catch(e){raw=null}MA=normMA(raw);
+ try{const m=localStorage.getItem(MODE_KEY);CMODE=m==='tv'?'tv':'lw'}catch(e){CMODE='lw'}}
+function saveMA(){localStorage.setItem(MA_KEY,JSON.stringify(MA))}
+async function loadHist(sym){
+ const t=short(sym);if(t in HIST)return HIST[t];
+ try{const r=await fetch('history/'+encodeURIComponent(t)+'.json');if(!r.ok){HIST[t]=null;return null}
+  const j=await r.json();HIST[t]=Array.isArray(j.bars)&&j.bars.length?j.bars.map(b=>b.slice()):null}
+ catch(e){HIST[t]=null}
+ return HIST[t]}
+// 用即時報價更新／補上最新一根日 K（只在報價所屬的正盤交易日 >= 最後一根日期時）
+function withLive(sym,bars){
+ const q=LQ[sym];if(!q||q.c==null||!q.t)return bars;
+ const d=tday(new Date(q.t*1000)),last=bars[bars.length-1];
+ if(!last||d<last[0])return bars;
+ const o=q.op??q.c,h=q.hi??q.c,l=q.lo??q.c;
+ if(d===last[0]){const nb=[d,last[1]??o,Math.max(last[2]??h,h,q.c),Math.min(last[3]??l,l,q.c),q.c,q.v??last[5]];return bars.slice(0,-1).concat([nb])}
+ return bars.concat([[d,o,Math.max(o,h,q.c),Math.min(o,l,q.c),q.c,q.v??0]])}
+function smaArr(bars,n){const out=[];let sum=0;for(let i=0;i<bars.length;i++){sum+=bars[i][4];if(i>=n)sum-=bars[i-n][4];if(i>=n-1)out.push({time:bars[i][0],value:sum/n})}return out}
+function ensureLW(){
+ if(LW)return true;
+ if(!window.LightweightCharts)return false;
+ const el=$('lwbox');
+ LW=LightweightCharts.createChart(el,{autoSize:true,
+  layout:{background:{type:'solid',color:'#151821'},textColor:'#b2b5be',fontSize:11},
+  grid:{vertLines:{color:'#1f2433'},horzLines:{color:'#1f2433'}},
+  rightPriceScale:{borderColor:'#2c3243'},timeScale:{borderColor:'#2c3243',rightOffset:3},
+  crosshair:{mode:0}});
+ CS=LW.addSeries(LightweightCharts.CandlestickSeries,{upColor:'#26a69a',downColor:'#ef5350',borderVisible:false,wickUpColor:'#26a69a',wickDownColor:'#ef5350'});
+ VS=LW.addSeries(LightweightCharts.HistogramSeries,{priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
+ LW.priceScale('vol').applyOptions({scaleMargins:{top:0.82,bottom:0}});
+ MA_IDS.forEach(n=>{MLS[n]=LW.addSeries(LightweightCharts.LineSeries,{priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false})});
+ applyMAStyles();
+ LW.subscribeCrosshairMove(p=>updateLWLegend(p&&p.time?p:null));
+ return true}
+function applyMAStyles(){
+ if(!LW)return;
+ MA_IDS.forEach(n=>{const m=MA[n];MLS[n].applyOptions({color:m.color,lineWidth:m.width,visible:!!m.show})});
+ updateLWLegend(null);updateMABtn();
+}
+const fpx=v=>v==null?'—':(+v).toFixed(v<10?3:2);
+function updateLWLegend(param){
+ const el=$('lwlegend');if(!el)return;
+ if(!LW_BARS||!LW_BARS.length){el.innerHTML='';return}
+ let i=LW_BARS.length-1;
+ if(param&&param.time){const t=typeof param.time==='string'?param.time:`${param.time.year}-${String(param.time.month).padStart(2,'0')}-${String(param.time.day).padStart(2,'0')}`;const k=LW_BARS.findIndex(b=>b[0]===t);if(k>=0)i=k}
+ const b=LW_BARS[i],up=b[4]>=b[1];
+ let h=`<div><b>${esc(short(LW_SYM||''))}</b> 日K ${b[0]}　<span style="color:${up?'#26a69a':'#ef5350'}">開 ${fpx(b[1])} 高 ${fpx(b[2])} 低 ${fpx(b[3])} 收 ${fpx(b[4])}</span>　量 ${fv(b[5])}</div>`;
+ const closes=LW_BARS.map(x=>x[4]);
+ MA_IDS.forEach(n=>{const m=MA[n];if(!m.show)return;let v=null;if(i>=n-1){let s=0;for(let k=i-n+1;k<=i;k++)s+=closes[k];v=s/n}
+  h+=`<span style="color:${m.color};margin-right:10px">MA${n} ${fpx(v)}</span>`});
+ el.innerHTML=h}
+let LW_LASTFIT=null;
+function drawLW(sym,bars,refit){
+ LW_SYM=sym;LW_BARS=bars;
+ CS.setData(bars.map(b=>({time:b[0],open:b[1],high:b[2],low:b[3],close:b[4]})));
+ VS.setData(bars.map(b=>({time:b[0],value:b[5]||0,color:b[4]>=b[1]?'rgba(38,166,154,.5)':'rgba(239,83,80,.5)'})));
+ MA_IDS.forEach(n=>MLS[n].setData(smaArr(bars,n)));
+ if(refit||LW_LASTFIT!==sym){LW.timeScale().fitContent();LW_LASTFIT=sym}
+ updateLWLegend(null);
+}
+function showBox(which){$('lwbox').hidden=which!=='lw';$('tvbox').hidden=which!=='tv';
+ $('cmode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===CMODE))}
+let CHART_REQ=0;
+async function chart(sym,init){CHART_SYM=sym;document.querySelectorAll('#btns button').forEach(b=>b.classList.toggle('on',b.dataset.s===sym));
+ const req=++CHART_REQ;
+ if(CMODE==='lw'){
+  const bars=await loadHist(sym);
+  if(req!==CHART_REQ)return;
+  if(bars&&ensureLW()){
+   showBox('lw');$('cnote').textContent='';
+   drawLW(sym,withLive(sym,bars));
+   if(!init&&innerWidth<960)$('chart').scrollIntoView({behavior:'smooth',block:'start'});
+   return}
+  // 沒有歷史資料（例如自訂代號）或圖表庫載入失敗 → 改用 TradingView 嵌入圖
+  showBox('tv');$('cnote').textContent=bars?'自製 K 線圖表庫載入失敗，改用 TradingView 嵌入圖。':`${short(sym)} 沒有自製 K 線的歷史資料，改用 TradingView 嵌入圖。`;
+ }else{showBox('tv');$('cnote').textContent=''}
+ tvChart(sym);
  if(!init&&innerWidth<960)$('chart').scrollIntoView({behavior:'smooth',block:'start'});}
+function tvChart(sym){
+ if(TV_BUILT){
+  if(!TV_FRAME||!TV_FRAME.isConnected)TV_FRAME=$('tvbox').querySelector('iframe');
+  if(TV_READY&&TV_FRAME)tvSetSymbol(sym);else TV_PENDING=sym;
+ }else buildChart(sym)}
+function refreshLWLive(){if(LW&&LW_SYM&&!$('lwbox').hidden&&HIST[short(LW_SYM)])drawLW(LW_SYM,withLive(LW_SYM,HIST[short(LW_SYM)]))}
+// 均線樣式面板
+function renderMAPanel(){
+ const W=[[1,'細 1'],[2,'中 2'],[3,'粗 3'],[4,'特粗 4']];
+ $('marows').innerHTML=MA_IDS.map(n=>{const m=MA[n];
+  return `<div class="marow" data-ma="${n}"><span class="man">MA${n}</span>`+
+   `<label>顯示 <input type="checkbox" data-k="show" ${m.show?'checked':''}></label>`+
+   `<label>顏色 <input type="color" data-k="color" value="${m.color}"></label>`+
+   `<label>粗細 <select data-k="width">${W.map(w=>`<option value="${w[0]}" ${w[0]===m.width?'selected':''}>${w[1]}</option>`).join('')}</select></label></div>`}).join('');
+ $('marows').querySelectorAll('[data-k]').forEach(el=>{
+  const upd=()=>{const n=+el.closest('.marow').dataset.ma,k=el.dataset.k;
+   MA[n][k]=k==='show'?el.checked:k==='width'?+el.value:el.value.toLowerCase();saveMA();applyMAStyles()};
+  el.addEventListener('input',upd);el.addEventListener('change',upd)});
+}
+function updateMABtn(){const b=$('mabtn');if(!b||!MA)return;b.querySelectorAll('.sw').forEach(sw=>{const m=MA[+sw.dataset.ma];sw.style.background=m.show?m.color:'transparent';sw.style.height=Math.max(2,m.width+1)+'px'})}
+function bindChartControls(){
+ $('mabtn').onclick=()=>{const p=$('mapanel'),open=p.hidden;p.hidden=!open;$('mabtn').classList.toggle('on',open);$('mabtn').setAttribute('aria-expanded',String(open));if(open)renderMAPanel()};
+ $('madefault').onclick=()=>{MA=normMA(null);saveMA();renderMAPanel();applyMAStyles()};
+ $('cmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(CMODE===b.dataset.m)return;CMODE=b.dataset.m;try{localStorage.setItem(MODE_KEY,CMODE)}catch(e){}
+  if(CHART_SYM)chart(CHART_SYM,true);else showBox(CMODE)});
+}
 function renderGroups(){
  $('tabs').innerHTML='';$('btns').innerHTML='';
  GROUPS.forEach((g,i)=>{
@@ -256,7 +415,7 @@ function resetGroups(){
  GROUPS=cloneG(DEFAULT_GROUPS);SEEN=allDef();persist();renderGroups();renderGPanel();live();gmsg('已還原預設群組',true);
 }
 async function exportGroups(){
- const t=JSON.stringify({groups:GROUPS,seen:SEEN},null,2);
+ const t=JSON.stringify({groups:GROUPS,seen:SEEN,maStyles:MA},null,2);
  $('gjson').value=t;$('gjson').focus();$('gjson').select();
  try{await navigator.clipboard.writeText(t);gmsg('已匯出並複製到剪貼簿，可貼到另一台裝置匯入。',true)}
  catch(e){gmsg('已匯出，請複製下方 JSON。',true)}
@@ -270,7 +429,10 @@ function importGroups(){
  else if(raw&&typeof raw==='object'){groups=normalizeGroups(raw.groups);seen=Array.isArray(raw.seen)?raw.seen.map(s=>String(s).toUpperCase()):(groups?[...new Set([...SEEN,...groups.flatMap(g=>g.symbols)])]:null)}
  if(!groups||!groups.length){gmsg('匯入的資料沒有有效群組',false);return}
  if(!confirm('匯入會覆蓋目前的群組設定，確定嗎？'))return;
- GROUPS=groups;SEEN=seen&&seen.length?seen:SEEN;persist();renderGroups();renderGPanel();live();gmsg('已匯入群組設定',true);
+ GROUPS=groups;SEEN=seen&&seen.length?seen:SEEN;persist();renderGroups();renderGPanel();live();
+ let extra='';
+ if(raw&&typeof raw==='object'&&!Array.isArray(raw)&&raw.maStyles&&typeof raw.maStyles==='object'){MA=normMA(raw.maStyles);saveMA();applyMAStyles();if(!$('mapanel').hidden)renderMAPanel();extra='與均線樣式'}
+ gmsg('已匯入群組設定'+extra,true);
 }
 function bindEditor(){
  $('gedit').onclick=()=>{const p=$('gpanel'),open=p.hidden;p.hidden=!open;$('gedit').textContent=open?'完成':'編輯';$('gedit').classList.toggle('on',open);if(open){renderGPanel();gmsg('')}};
@@ -318,8 +480,10 @@ $('hf').onsubmit=e=>{e.preventDefault();let s=$('ht').value.trim().toUpperCase()
   sp.addEventListener('pointermove',mv);sp.addEventListener('pointerup',up);sp.addEventListener('pointercancel',up);});
  sp.ondblclick=()=>{localStorage.removeItem(K);W.style.removeProperty('--lw')};})();
 loadGroups();
+loadMA();
 renderGroups();
 bindEditor();
+bindChartControls();
 refresh();
 const prefer=(GROUPS[0]&&GROUPS[0].symbols.find(s=>s==='NASDAQ:TSLA'))||(GROUPS[0]&&GROUPS[0].symbols[0]);
 if(prefer)chart(prefer,true);
