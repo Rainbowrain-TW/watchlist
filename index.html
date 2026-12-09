@@ -107,7 +107,7 @@ function embed(el,name,cfg){
  s.textContent=JSON.stringify(cfg);el.firstChild.appendChild(s);}
 const MOB=matchMedia('(max-width:959.98px)');let CUR=0,QM=null,CHART_SYM=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let PX={},PXO={};const VERSION='v11';let LQ={},LQT=null,LQM='';
+let PX={},PXO={};const VERSION='v12';let LQ={},LQT=null,LQM='';
 const COLS=[['代號',52],['價格',68],['漲跌',62],['漲跌%',68],['名稱',150],['開盤',64],['最高',64],['最低',64],['昨收',64],['成交量',72]];
 let FX=null,FXT=null;
 const GS_KEY='watchlist.groups',EXS=['NASDAQ','NYSE','AMEX'];
@@ -290,7 +290,7 @@ function drawLW(sym,bars,refit){
  CS.setData(bars.map(b=>({time:b[0],open:b[1],high:b[2],low:b[3],close:b[4]})));
  VS.setData(bars.map(b=>({time:b[0],value:b[5]||0,color:b[4]>=b[1]?'rgba(38,166,154,.5)':'rgba(239,83,80,.5)'})));
  MA_IDS.forEach(n=>MLS[n].setData(smaArr(bars,n)));
- if(refit||LW_LASTFIT!==sym){LW.timeScale().fitContent();LW_LASTFIT=sym}
+ if(refit||LW_LASTFIT!==sym){const n=bars.length;if(n>270)LW.timeScale().setVisibleLogicalRange({from:n-260,to:n+3});else LW.timeScale().fitContent();LW_LASTFIT=sym}// v12：完整歷史，預設顯示近一年，可往左拖看更早
  updateLWLegend(null);
 }
 function showBox(which){$('lwbox').hidden=which!=='lw';$('tvbox').hidden=which!=='tv';
