@@ -1,5 +1,5 @@
-"""v11 自製 K 線用：為每檔內建代號抓約 2 年日 K（OHLCV），寫入 history/<代號>.json。
-來源：Yahoo Finance chart API（range=2y, interval=1d），失敗時改用 Stooq CSV。
+"""v11 自製 K 線用：為每檔內建代號抓上市以來全部日 K（OHLCV），寫入 history/<代號>.json。
+來源：Yahoo Finance chart API（period1=0～現在, interval=1d），失敗時改用 Stooq CSV。
 代號清單與 update_prices.py 相同（從 index.html 的群組讀取，另加 GOOGL）。
 某一檔抓取失敗時保留舊檔，不會用空資料覆蓋。"""
 import json, re, urllib.request, datetime, pathlib, csv, io
@@ -10,7 +10,7 @@ def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read().decode()
 def r4(x): return None if x is None else round(float(x), 4)
 def yahoo(t):
-    j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?range=2y&interval=1d"))["chart"]["result"][0]
+    j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=0&period2={int(datetime.datetime.now().timestamp())}&interval=1d&events=history"))["chart"]["result"][0]
     q = j["indicators"]["quote"][0]
     tz = datetime.timezone(datetime.timedelta(seconds=j["meta"].get("gmtoffset", 0)))
     bars = []
@@ -29,8 +29,7 @@ def yahoo(t):
     return bars, "yahoo"
 def stooq(t):
     rows = list(csv.DictReader(io.StringIO(get(f"https://stooq.com/q/d/l/?s={t.lower()}.us&i=d"))))
-    cut = (datetime.date.today() - datetime.timedelta(days=740)).isoformat()
-    bars = [[r["Date"], r4(r["Open"]), r4(r["High"]), r4(r["Low"]), r4(r["Close"]), int(float(r["Volume"] or 0))] for r in rows if r["Date"] >= cut and r["Close"]]
+    bars = [[r["Date"], r4(r["Open"]), r4(r["High"]), r4(r["Low"]), r4(r["Close"]), int(float(r["Volume"] or 0))] for r in rows if r["Close"]]
     return bars, "stooq"
 html = (ROOT / "index.html").read_text(encoding="utf-8")
 syms = sorted({s.split(":")[-1] for s in re.findall(r'"[A-Z]+:([A-Z.]+)"', html)} | {"GOOGL"})
