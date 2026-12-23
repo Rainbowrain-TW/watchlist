@@ -1,142 +1,142 @@
 {
- "updated": "2026-12-22T22:35:45+00:00",
+ "updated": "2026-12-23T22:35:33+00:00",
  "prices": {
   "AMZN": {
-   "close": 272.83,
+   "close": 273.24,
    "prev": 269.62,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "ANT": {
-   "close": 137.85,
+   "close": 152.91,
    "prev": 148.5,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "BBAI": {
-   "close": 1.66,
+   "close": 1.61,
    "prev": 1.8,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "CRM": {
-   "close": 154.69,
+   "close": 153.8,
    "prev": 155.35,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "FIG": {
-   "close": 14.28,
+   "close": 14.11,
    "prev": 14.47,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "GOOG": {
-   "close": 286.02,
+   "close": 285.5,
    "prev": 285.87,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "GOOGL": {
-   "close": 289.92,
+   "close": 289.42,
    "prev": 290.16,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "INTC": {
-   "close": 56.87,
+   "close": 58.0,
    "prev": 59.2,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "LUNR": {
-   "close": 10.19,
+   "close": 10.11,
    "prev": 11.2,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "META": {
-   "close": 732.04,
+   "close": 730.22,
    "prev": 722.49,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "MNTS": {
-   "close": 1.715,
+   "close": 1.71,
    "prev": 1.76,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "MSFT": {
-   "close": 458.91,
+   "close": 460.21,
    "prev": 458.76,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "MU": {
-   "close": 773.915,
+   "close": 771.03,
    "prev": 800.0,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "NVDA": {
-   "close": 134.93,
+   "close": 140.81,
    "prev": 141.44,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "ORCL": {
-   "close": 118.06,
+   "close": 117.82,
    "prev": 120.98,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "P": {
-   "close": 136.57,
+   "close": 139.19,
    "prev": 137.17,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "PL": {
-   "close": 13.04,
+   "close": 12.82,
    "prev": 14.14,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "PLTR": {
-   "close": 205.75,
+   "close": 207.83,
    "prev": 207.04,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "QQQ": {
-   "close": 669.19,
+   "close": 677.26,
    "prev": 677.99,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "RDW": {
-   "close": 6.38,
+   "close": 6.28,
    "prev": 6.82,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "RKLB": {
-   "close": 56.24,
+   "close": 57.395,
    "prev": 61.12,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "SPCX": {
-   "close": 150.35,
+   "close": 154.91,
    "prev": 151.77,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   },
   "TSLA": {
-   "close": 392.16,
+   "close": 394.02,
    "prev": 391.54,
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "src": "yahoo"
   }
  }
